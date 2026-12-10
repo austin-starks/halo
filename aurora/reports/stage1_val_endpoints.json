@@ -1,0 +1,42 @@
+{
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "adapter_repo": "austin-starks/aurora-inkling-stage1-sft",
+  "adapter_checkpoint": "checkpoint-700",
+  "val_rows": 1279,
+  "packed_eval_sequences": 1279,
+  "config": {
+    "max_length": 12288,
+    "packing": true,
+    "train_on_completions_only": true,
+    "train_on_last_assistant_only": true,
+    "assistant_message_template": "<|message_model|>",
+    "pad_token": "<|endoftext|>"
+  },
+  "points": {
+    "step_0": {
+      "eval_loss": 0.8463039994239807,
+      "eval_model_preparation_time": 0.0174,
+      "eval_runtime": 1152.1987,
+      "eval_samples_per_second": 1.11,
+      "eval_steps_per_second": 1.11,
+      "eval_num_attended_tokens_seen": 0.0,
+      "eval_entropy": 0.3990769934495085,
+      "eval_mean_token_accuracy": 0.8300328561021661,
+      "epoch": 0,
+      "wall_sec": 1152.41
+    },
+    "step_700": {
+      "eval_loss": 0.4530627727508545,
+      "eval_model_preparation_time": 0.0174,
+      "eval_runtime": 1212.6582,
+      "eval_samples_per_second": 1.055,
+      "eval_steps_per_second": 1.055,
+      "eval_num_attended_tokens_seen": 0.0,
+      "eval_entropy": 0.4236942431322366,
+      "eval_mean_token_accuracy": 0.8747454023757489,
+      "epoch": 0,
+      "wall_sec": 1212.83
+    }
+  },
+  "total_wall_sec": 2419.16
+}

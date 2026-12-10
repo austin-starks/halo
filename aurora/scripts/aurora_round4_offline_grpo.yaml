@@ -1,0 +1,71 @@
+# Halo 1.3.0 Offline GRPO — Round 4 Iterative On-Policy K=16 (Inkling-2-Mini, r=16 LoRA on merged R3 ckpt-200 r=48 -> r=64)
+# Trains strictly on fresh pure on-policy rollouts generated from `round3_3role_v1/checkpoint-200`:
+#   - Role 3: up to 360 Universe-A daily K=16 Strategy groups (100% BollingerBand + ATR/Vol constraints, strictly <= 2023-12-29)
+#   - Role 1: up to 60 Planner V1 guard groups
+#   - Role 2: up to 30 Executor V6 guard groups (incl. anti-GP-overtrigger penalty)
+
+model_name_or_path: /tmp/r4_ckpt200_merged
+trust_remote_code: true
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA (r=16, alpha=32 -> losslessly composes with R3 ckpt-200 r=48,a=96 into single r=64,a=128 adapter!) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+  - /tmp/round4_3role_grpo_v1.jsonl
+reasoning_effort_field: reasoning_effort
+test_size: 0.05
+dataset_num_proc: 8
+
+# --- Offline GRPO Hyperparameters (exact Halo 1.3.0 verified keys, identical to R3) ---
+advantage_method: quantile_norm
+best_completion_emphasis: 1.5
+drop_degenerate_groups: true
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.015
+initial_min_log_prob: -0.6
+min_log_prob: -3.0
+use_chunked_grpo_logprobs: true
+
+# --- Sequence Lengths ---
+max_prompt_length: 9216
+max_completion_length: 2048
+
+# --- Training (1x H200 141 GB; eff batch = 16 completions/step; gentle lr=1.5e-5 anchored to R3 ckpt-200) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 1.5e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_grad_norm: 0.8
+seed: 42
+
+# --- Output & Logging (keep ALL 50-step checkpoints!) ---
+output_dir: /tmp/round4_grpo_out
+save_strategy: steps
+save_steps: 50
+save_total_limit: null
+save_only_model: true
+eval_strategy: steps
+eval_steps: 50
+eval_on_start: true
+generate_eval_examples: false
+logging_steps: 2
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: true

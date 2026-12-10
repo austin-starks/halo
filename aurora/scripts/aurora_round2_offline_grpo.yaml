@@ -1,0 +1,76 @@
+# Halo 1.3.0 Offline GRPO — Round 2 (Inkling-2-Mini, r=16 LoRA on merged Stage-1.6 3-Role SFT -> r=32, 1x Modal B200)
+# Trains on pre-scored Multi-Regime Equities/ETFs (2018-2023 incl. COVID) + BTC-USD/ETH-USD +
+# Multi-Asset Constraints + Stratified 50/50 Executor Guards (`round2_offline_grpo_stage16_v1.jsonl`).
+#
+# Key upgrades from Round 1 (where KL=0.0154 barely moved mutually-valid alpha):
+#   - Starts from Stage-1.6 Unified 3-Role SFT (`stage16_3role_v1`: 97% compile, 95.73% exec48, 94.9% Planner V1)
+#   - Relative Sortino (`relative_sortino_v3`): `asinh((sortino - bh_sortino)/2)` so pure B&H scores ~0 (neutral)
+#   - max_completion_length: 2048 (matches rollout & eval max_new_tokens=2048 identically!)
+#   - max_prompt_length: 9216 (fits stratified actions+finalAnswer executor guards cleanly in 178 GB B200 VRAM!)
+#   - kl_beta: 0.01 (down from 0.04) + learning_rate: 3.0e-5 (up from 2.0e-5) + 1.0 epoch + keep ALL 50-step checkpoints!
+
+model_name_or_path: /mnt/halo/merged/stage16_3role_v1
+trust_remote_code: true
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA (r=16, alpha=32 -> losslessly composes with Stage-1.6 r=16 into single r=32, alpha=64 adapter!) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+  - /mnt/halo/grpo/round2_offline_grpo_stage16_v1.jsonl
+reasoning_effort_field: reasoning_effort
+test_size: 0.05
+dataset_num_proc: 8
+
+# --- Offline GRPO Hyperparameters (Halo 1.3.0 verified fields) ---
+advantage_method: quantile_norm
+best_completion_emphasis: 1.5
+drop_degenerate_groups: true
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.01
+initial_min_log_prob: -0.6
+min_log_prob: -3.0
+use_chunked_grpo_logprobs: true
+
+# --- Sequence Lengths (aligned identically to max_new_tokens=2048 rollouts & eval; safe on 178 GB B200) ---
+max_prompt_length: 9216
+max_completion_length: 2048
+
+# --- Training (1x Modal B200 178 GB; eff batch = 16; 1.0 epoch to avoid stale off-policy memorization) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 3.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 20
+max_grad_norm: 0.8
+seed: 42
+
+# --- Output & Logging (keep ALL 50-step checkpoints for held-out Dev-B + exec48 + planner selection!) ---
+output_dir: /mnt/halo/checkpoints/round2_stage16_v1
+save_strategy: steps
+save_steps: 50
+save_total_limit: null
+save_only_model: true
+eval_strategy: steps
+eval_steps: 50
+eval_on_start: true
+generate_eval_examples: false
+logging_steps: 2
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: true

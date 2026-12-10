@@ -1,0 +1,197 @@
+{
+  "n_unique_replayed": 210,
+  "n_skipped_errors": 0,
+  "n_rust_traded_but_py_zero_next_open": 8,
+  "n_rust_traded_but_py_zero_same_close": 8,
+  "skipped_errors": {},
+  "all_replayed_next_open_5bps": {
+    "n": 210,
+    "return_spearman": 0.8031,
+    "return_pearson": 0.9394,
+    "sortino_spearman": 0.7264,
+    "max_dd_spearman": 0.8393,
+    "median_abs_return_diff_pct": 1.7,
+    "profit_sign_disagreement_rate": 0.0952
+  },
+  "all_replayed_same_close_0bps": {
+    "n": 210,
+    "return_spearman": 0.8067,
+    "return_pearson": 0.9515,
+    "sortino_spearman": 0.728,
+    "max_dd_spearman": 0.8483,
+    "median_abs_return_diff_pct": 1.52,
+    "profit_sign_disagreement_rate": 0.1048
+  },
+  "active_only_next_open_5bps": {
+    "n": 202,
+    "return_spearman": 0.8626,
+    "return_pearson": 0.9492,
+    "sortino_spearman": 0.7882,
+    "max_dd_spearman": 0.8783,
+    "median_abs_return_diff_pct": 1.64,
+    "profit_sign_disagreement_rate": 0.0594
+  },
+  "active_only_same_close_0bps": {
+    "n": 202,
+    "return_spearman": 0.8665,
+    "return_pearson": 0.9629,
+    "sortino_spearman": 0.7898,
+    "max_dd_spearman": 0.8869,
+    "median_abs_return_diff_pct": 1.46,
+    "profit_sign_disagreement_rate": 0.0693
+  },
+  "sample_rows": [
+    {
+      "backtest_uuid": "025481a0-4186-4bae-82eb-680ec73855ed",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "SPY"
+      ],
+      "rust_ret": 5.913821617591767,
+      "py_close_ret": 4.971122785264451,
+      "py_open_ret": 5.158854003354482,
+      "rust_sortino": 0.676275772101146,
+      "py_close_sortino": 0.5280778319810884,
+      "py_open_sortino": 0.5511523862871373,
+      "rust_dd": 20.17666324228175,
+      "py_close_dd": 18.980650634646135,
+      "py_open_dd": 18.83575496485003,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    },
+    {
+      "backtest_uuid": "44f52b4a-9770-4236-a376-2bb3e789e8f1",
+      "start": "2025-10-31",
+      "end": "2026-04-29",
+      "tickers": [
+        "SPY"
+      ],
+      "rust_ret": 3.695530281025989,
+      "py_close_ret": 4.256160811088003,
+      "py_open_ret": 3.728379950792048,
+      "rust_sortino": 0.4510210411299986,
+      "py_close_sortino": 0.6084201344606806,
+      "py_open_sortino": 0.49540886663433953,
+      "rust_dd": 9.11574106864948,
+      "py_close_dd": 9.131166161057044,
+      "py_open_dd": 9.131166161057045,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    },
+    {
+      "backtest_uuid": "78092597-bd3d-443f-9cbd-d48950b6e593",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "XLK"
+      ],
+      "rust_ret": 15.732561045273979,
+      "py_close_ret": 18.929812030661196,
+      "py_open_ret": 18.453232562184603,
+      "rust_sortino": 1.4853322939627063,
+      "py_close_sortino": 1.7748170714932576,
+      "py_open_sortino": 1.7349658804615107,
+      "rust_dd": 23.911780360838872,
+      "py_close_dd": 20.084659998823184,
+      "py_open_dd": 19.981434741500497,
+      "py_close_trades": 12,
+      "py_open_trades": 12
+    },
+    {
+      "backtest_uuid": "9a8032e5-5021-410c-a6a3-c83bb05de538",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "XLK"
+      ],
+      "rust_ret": 10.043696326738754,
+      "py_close_ret": 9.943017590222153,
+      "py_open_ret": 10.051665094588607,
+      "rust_sortino": 0.9689304579337642,
+      "py_close_sortino": 0.9386407612841294,
+      "py_open_sortino": 0.9479955054700664,
+      "rust_dd": 27.59786780486582,
+      "py_close_dd": 25.737055082996118,
+      "py_open_dd": 25.66366721527169,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    },
+    {
+      "backtest_uuid": "a60e6d23-5901-4059-9244-73602a84cc15",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "SPY"
+      ],
+      "rust_ret": 5.786353527215506,
+      "py_close_ret": 4.971122785264451,
+      "py_open_ret": 5.158854003354482,
+      "rust_sortino": 0.6671573081961204,
+      "py_close_sortino": 0.5280778319810884,
+      "py_open_sortino": 0.5511523862871373,
+      "rust_dd": 19.704981376440678,
+      "py_close_dd": 18.980650634646135,
+      "py_open_dd": 18.83575496485003,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    },
+    {
+      "backtest_uuid": "b97394f0-6973-49d5-81a3-dfe1afb5737c",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "XLK"
+      ],
+      "rust_ret": 6.804333576022636,
+      "py_close_ret": 7.319764147694714,
+      "py_open_ret": 0.562493995406894,
+      "rust_sortino": 0.7897622000246837,
+      "py_close_sortino": 0.8230883657907581,
+      "py_open_sortino": 0.014375804130639158,
+      "rust_dd": 18.78782118292501,
+      "py_close_dd": 14.340422076250833,
+      "py_open_dd": 15.748780859873754,
+      "py_close_trades": 27,
+      "py_open_trades": 27
+    },
+    {
+      "backtest_uuid": "c7d382b5-0808-457f-b3d3-3cd68860fc60",
+      "start": "2025-01-06",
+      "end": "2025-07-05",
+      "tickers": [
+        "SPY"
+      ],
+      "rust_ret": 4.9277817233081125,
+      "py_close_ret": 4.981776038429889,
+      "py_open_ret": 4.566629203078213,
+      "rust_sortino": 0.5481040583620577,
+      "py_close_sortino": 0.5338167438785664,
+      "py_open_sortino": 0.4820990467730662,
+      "rust_dd": 20.176913771368344,
+      "py_close_dd": 18.98065063464614,
+      "py_open_dd": 18.98065063464614,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    },
+    {
+      "backtest_uuid": "d26d88aa-673b-4a8f-bcc5-4943c4521588",
+      "start": "2025-02-19",
+      "end": "2025-08-18",
+      "tickers": [
+        "QQQ"
+      ],
+      "rust_ret": 7.325343814289136,
+      "py_close_ret": 6.966400415129992,
+      "py_open_ret": 7.0955416531250375,
+      "rust_sortino": 0.7724229804823002,
+      "py_close_sortino": 0.7168376448493932,
+      "py_open_sortino": 0.7300386656092253,
+      "rust_dd": 24.240905453689564,
+      "py_close_dd": 22.88589484608685,
+      "py_open_dd": 22.79279448029153,
+      "py_close_trades": 1,
+      "py_open_trades": 1
+    }
+  ]
+}

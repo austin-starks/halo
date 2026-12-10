@@ -1,0 +1,225 @@
+{
+  "checks": {
+    "role1_stage16_vs_planner_evals": {
+      "pass": true,
+      "core": true,
+      "overlap_rows": 0,
+      "eval_sigs": 101
+    },
+    "role1_round3_pool_vs_planner_evals": {
+      "pass": true,
+      "core": true,
+      "pool_n": 200,
+      "overlap_rows": 0
+    },
+    "role2_round2_guards_vs_exec48": {
+      "pass": true,
+      "core": true,
+      "n_guards": 40,
+      "overlap_rowid": 0,
+      "overlap_ep": 0,
+      "exec48_n": 48
+    },
+    "role2_stage16_vs_exec48": {
+      "pass": true,
+      "core": true,
+      "n_s16_exec": 260,
+      "overlap_rowid": 0,
+      "overlap_ep": 0
+    },
+    "role3_ticker_universe_disjointness": {
+      "pass": true,
+      "core": true,
+      "A_n": 73,
+      "B_n": 39,
+      "C_n": 48,
+      "A_cap_B": [],
+      "A_cap_C": [],
+      "B_cap_C": []
+    },
+    "role3_temporal_train_vs_eval_split": {
+      "pass": true,
+      "core": true,
+      "r2_train_max_end": "2023-12-29",
+      "r3_train_max_end": "2023-12-29",
+      "r4_train_max_end": "2023-12-29",
+      "devB_min_start": "2024-07-01",
+      "uniC_min_start": "2024-07-01"
+    },
+    "role3_r4_tickers_and_dates_disjoint": {
+      "pass": true,
+      "core": true,
+      "r4_n": 360,
+      "r4_max_end": "2023-12-29",
+      "overlap_ub_uc_tickers": []
+    },
+    "roles1_2_r4_guards_vs_evals": {
+      "pass": true,
+      "core": true,
+      "r4_guards_n": 90,
+      "planner_overlap": 0,
+      "exec_overlap_rowid": 0,
+      "exec_overlap_ep": 0
+    },
+    "role3_testC_all60_near_duplicate_prompts": {
+      "pass": false,
+      "core": false,
+      "grpo_role3_train_texts": 1080,
+      "eval_n": 60,
+      "exact_raw_overlap_n": 0,
+      "verbatim_task_body_overlap_n": 16,
+      "jaccard_ge_threshold_n": 18,
+      "jaccard_threshold": 0.7,
+      "clean_no_verbatim_n": 44,
+      "clean_no_neardup_n": 42,
+      "max_jaccard_among_clean_no_neardup": 0.6667,
+      "verbatim_overlap_prompt_ids": [
+        "r2_testC_const_000",
+        "r2_testC_const_001",
+        "r2_testC_const_003",
+        "r2_testC_const_004",
+        "r2_testC_const_005",
+        "r2_testC_const_006",
+        "r2_testC_const_007",
+        "r2_testC_const_008",
+        "r2_testC_const_009",
+        "r2_testC_const_011",
+        "r2_testC_const_012",
+        "r2_testC_const_013",
+        "r2_testC_const_014",
+        "r2_testC_const_015",
+        "r2_testC_const_016",
+        "r2_testC_const_017"
+      ],
+      "jaccard_overlap_prompt_ids": [
+        "r2_testC_const_000",
+        "r2_testC_const_001",
+        "r2_testC_const_002",
+        "r2_testC_const_003",
+        "r2_testC_const_004",
+        "r2_testC_const_005",
+        "r2_testC_const_006",
+        "r2_testC_const_007",
+        "r2_testC_const_008",
+        "r2_testC_const_009",
+        "r2_testC_const_010",
+        "r2_testC_const_011",
+        "r2_testC_const_012",
+        "r2_testC_const_013",
+        "r2_testC_const_014",
+        "r2_testC_const_015",
+        "r2_testC_const_016",
+        "r2_testC_const_017"
+      ],
+      "jaccard_overlap_details": [
+        {
+          "prompt_id": "r2_testC_const_000",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_001",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_003",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_004",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_005",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_006",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_007",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_008",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_009",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_011",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_012",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_013",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_014",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_015",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_016",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_017",
+          "max_task_body_jaccard": 1.0
+        },
+        {
+          "prompt_id": "r2_testC_const_010",
+          "max_task_body_jaccard": 0.973
+        },
+        {
+          "prompt_id": "r2_testC_const_002",
+          "max_task_body_jaccard": 0.9467
+        }
+      ],
+      "note": "16/60 Test-C constraint prompts are verbatim template copies of Rounds 2-4 prompts with a trailing '(Held-out constraint test C-NN...)' tag (Clean-44 has 0 verbatim copies). The other 2 constraint prompts (const_002, const_010) are parametric near-duplicates (Jaccard 0.947/0.973). All 42 authoring prompts (Clean-42) have 0 verbatim and 0 Jaccard>=0.70 overlaps (max Jaccard 0.667). All 60 prompts use unseen Universe-C stocks and unseen 2024-2026 market data."
+    },
+    "role3_testC_clean42_strict_disjoint": {
+      "pass": true,
+      "core": true,
+      "clean42_n": 42,
+      "clean44_n": 44,
+      "max_task_body_jaccard_in_clean42": 0.6667
+    },
+    "role3_const30_vs_stage2_constraints120": {
+      "pass": false,
+      "core": false,
+      "stage2_constraints_n": 120,
+      "eval_n": 30,
+      "exact_raw_overlap_n": 3,
+      "verbatim_task_body_overlap_n": 3,
+      "verbatim_overlap_prompt_ids": [
+        "eval_constrained_001",
+        "eval_constrained_030",
+        "eval_constrained_031"
+      ],
+      "note": "3/30 const30 prompts exactly match stage2_constraints_120.jsonl and are explicitly disclosed."
+    },
+    "role3_authoring100_vs_stage2_authoring500": {
+      "pass": true,
+      "core": true,
+      "stage2_authoring_prompt_n": 425,
+      "eval_n": 100,
+      "exact_raw_overlap_n": 0,
+      "verbatim_task_body_overlap_n": 0,
+      "jaccard_ge_threshold_n": 39,
+      "note": "0 verbatim prompt overlap between authoring_eval_100 and Stage-2 authoring_500; authoring_eval_100 was monitored during Round 2-3 development (disclosed)."
+    }
+  },
+  "all_passed_strict": false,
+  "core_disjointness_and_clean42_passed": true,
+  "disclosed_prompt_template_overlaps_match": true
+}

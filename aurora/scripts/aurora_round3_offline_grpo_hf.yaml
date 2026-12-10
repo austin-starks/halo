@@ -1,0 +1,71 @@
+# Halo 1.3.0 Offline GRPO — Round 3 Iterative On-Policy K=16 (Inkling-2-Mini, r=16 LoRA on merged ckpt-250 r=32 -> r=48)
+# Trains strictly on pure on-policy rollouts generated from `round2_3role_v1/checkpoint-250`:
+#   - Role 3: 240/240 (100%) K=16 Strategy groups (3,750 completions, 91.84% valid, 3.56x richer valid-vs-valid variance, +9.39% top-1 alpha!)
+#   - Role 2: 27/30 (90%) K=6 Executor groups (Nebius Kimi-K3.1-Pro 100%-AUC judge)
+#   - Role 1: fresh on-policy Planner V1 groups (Nebius Kimi-K3.1-Pro V2 judge)
+
+model_name_or_path: /tmp/r3_ckpt250_merged
+trust_remote_code: true
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- LoRA (r=16, alpha=32 -> losslessly composes with ckpt-250 r=32,a=64 into single r=48,a=96 adapter!) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+  - /mnt/eval_repo/round3_v1/grpo/round3_3role_grpo_v1.jsonl
+reasoning_effort_field: reasoning_effort
+test_size: 0.05
+dataset_num_proc: 8
+
+# --- Offline GRPO Hyperparameters (exact Halo 1.3.0 verified keys) ---
+advantage_method: quantile_norm
+best_completion_emphasis: 1.5
+drop_degenerate_groups: true
+loss_type: dapo
+policy_gradient_formulation: prob_weighted
+kl_beta: 0.015
+initial_min_log_prob: -0.6
+min_log_prob: -3.0
+use_chunked_grpo_logprobs: true
+
+# --- Sequence Lengths ---
+max_prompt_length: 9216
+max_completion_length: 2048
+
+# --- Training (1x H200 141 GB; eff batch = 16; gentler lr=2e-5 + kl=0.015 anchored to ckpt-250) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 15
+max_grad_norm: 0.8
+seed: 42
+
+# --- Output & Logging (keep ALL 50-step checkpoints!) ---
+output_dir: /tmp/round3_grpo_out
+save_strategy: steps
+save_steps: 50
+save_total_limit: null
+save_only_model: true
+eval_strategy: steps
+eval_steps: 50
+eval_on_start: true
+generate_eval_examples: false
+logging_steps: 2
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: true

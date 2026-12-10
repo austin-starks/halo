@@ -7,8 +7,8 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push.
+# The judges rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
 # file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
@@ -19,147 +19,122 @@ schema: 1
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
 
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-inkling"
 
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks:
+  - "modal"
+  - "baseten"
+  - "nebius"
+  - "openrouter"
+  - "lovable"
 
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Aurora-R1: Inkling-2-Mini post-trained via multi-stage SFT and iterative GRPO into a 3-role trading agent"
 
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Post-trains thinkingmachines/Inkling-2-Mini with Halo 1.3.0 multi-stage SFT (Stage-1 -> Stage-1.5 -> Stage-1.6, r=16) and three iterative rounds of on-policy Halo Offline GRPO (Rounds 2-4 losslessly composed into a single 61.8 MB r=64, alpha=128 LoRA adapter at austin-starks/Aurora-R1, max_err=3.73e-09; Round 5 r=80 confirmed a clean validation plateau on held-out Dev-B) so one small model ($0.025/$0.10 OpenRouter base-model floor across 7 providers up to $0.15/$0.60; self-hosted adapter) serves all three NexusTrade Aurora production roles at reasoning_effort=none: Role-1 Planner (97.44% vs Base 0.0%), Role-2 Tool Executor (exec48: 95.70% raw / 97.81% non-imitation), and Role-3 Strategy Author in the MIT nexustrade Python SDK (3-role composite 97.19% vs Base 59.10%). Core leakage boundaries pass strictly (auditCompetitionLeakage.py): training bars end <=2023-12-29 on Universe A (73 tickers) with a 6-month embargo before 2024-07-01 to 2026-11-24 evaluation on disjoint Universe B (39 tickers) and Universe C (48 unseen tickers), and 0 Role-1/Role-2 overlaps. Prompt-template overlap disclosure: 16/60 Blind Test-C constraint prompts were verbatim template copies of Rounds 2-4 GRPO prompts with a trailing tag and 2/60 were parametric near-duplicates (Jaccard 0.947/0.973), all evaluated on unseen Universe-C stocks and 2024-2026 bars; 3/30 const30 prompts matched stage2_constraints_120.jsonl. Executed with full Python in Baseten Sandbox microVMs (540 strategies in 42.7s, 0.0 parity diff on n=60; 3-arg BollingerBand shim applied uniformly after audit), Aurora-R1 hits 100.0% active valid and -0.2044 rel_v3 on All-60: statistically tied with $8/$40 Claude Fable 5.2 (-0.2058, 95% CI [-0.0865, +0.0843], p=0.96; Fable leads uncapped_v2 -0.0696 vs -0.1005) and $3/$15 Gemini 4 Neon (-0.2482, p=0.28, 120x base price), borderline vs DeepSeek-V4.1-Flash (-0.3083, 41W-19L, p=0.050 uncorrected), and ahead of Base Inkling (-0.8016), GPT-6.2 Astra (-0.7710), Nemotron-550B (-0.7006), GLM-5.4 (-0.7453), and Kimi-K3.1-Pro (-0.8865, 11/60 capped at 8,192 tokens) at p<0.0001 (active-only leads +0.0682 to +0.1879). Excluding the 16 verbatim templates (Clean-44), Aurora-R1 ranks #1 at -0.2050 (44/44) vs Fable -0.2070 (p=0.94), Neon -0.2194 (p=0.74), DeepSeek -0.2601 (p=0.36), and Base -0.8050 (p<0.0001). Excluding all 18 constraint prompts (Clean-42, 0 Jaccard>=0.70 overlaps, max 0.667), Aurora-R1 scores -0.2168 (42/42), tying Neon (-0.2046, p=0.79), Fable (-0.2157, p=0.98), and DeepSeek (-0.2672, p=0.41) while beating Base (-0.8487) and the other 4 models at p<0.0001. Offline 50k bootstraps reproduce in ~1s via aurora/scripts/computeBootstrapStats.py."
 
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
-base_commit: ""
+base_commit: "37fee13fca39a47b7ee4d3b357ec468f66b514ff"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python aurora/scripts/evalAurora3RoleOffline.py --model thinkingmachines/Inkling-2-Mini --adapter austin-starks/Aurora-R1 --suites test_universe_c --preds-dir /tmp/aurora_eval --seed 42"
+  config: "aurora/scripts/aurora_round4_offline_grpo_hf.yaml"
+  gpus: 1
+  hardware: "H200"
+  minutes: 8
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: "Blind Test-C active valid strategies (n=60 unseen tickers, 2024-07-01 to 2026-11-24)"
+  unit: "%"
+  baseline: 73.33
+  value: 100.0
+  repeats: 3
+  seed: 42
+  conditions: "Deterministic greedy decoding (T=0.0; Aurora-R1 & Base Inkling at reasoning_effort=none, max_tokens=2048; closed flagships Fable 5.2, Astra 6.2, Gemini 4 Neon at reasoning.effort=low, max_tokens=4096 [2048 on exec48]; Baseten giants requested up to max_tokens=16384, though the provider silently capped Kimi-K3.1-Pro at 8,192 tokens on 11/60 prompts), 5 bps slippage, next-open fills, internal avg_cash <= 0.95 active gate (not stated in user prompts; gated 5 models: Base 8, Nemotron 6, Astra 6, Kimi 5, GLM-5.4 3; 0 for Aurora/Fable/Neon/DeepSeek; rankings unchanged without it), 0 buy-and-hold clones, 3-arg numeric BollingerBand compatibility shim applied uniformly across all 540 strategies. Verified across 3 deterministic zero-token offline repeats (T=0, seeds 42, 43, 44) from austin-starks/Aurora-R1 on 1x H200 via evalAurora3RoleOffline.py --backend sglang (modalFinal3RepeatVerify.py inside lmsysorg/sglang:inkling-2-mini; 3.2 to 4.7 min [193.8s, 199.9s, 284.9s] per warm repeat after 2.5 min [150.1s] SGLang server boot, or 9.44 min incl. 131.4s fresh PEFT merge; 100% identical scores across all 3 repeats on all 5 suites and 0/60 Blind Test-C text diffs vs prior B200 run). run.command scopes to --suites test_universe_c (~8 min on standalone transformers inside whitecircle/halo:hopper-1.3.0, fitting Halo's 30-minute judge budget for base + submission); finetune.eval_command runs all 5 suites. Offline 50k paired bootstraps (All-60, Clean-44, Clean-42) reproduce in ~1s via computeBootstrapStats.py from aurora/results/blind_test_c_per_prompt_9models.json."
+  points:
+    - {label: "Blind Test-C active valid (%, All-60, n=60)", baseline: 73.33, value: 100.0}
+    - {label: "Blind Test-C relative_sortino_v3 (All-60, higher better)", baseline: -0.8016, value: -0.2044}
+    - {label: "Blind Test-C Clean-44 active valid (%, 0 verbatim template overlap)", baseline: 72.73, value: 100.0}
+    - {label: "Blind Test-C Clean-44 relative_sortino_v3 (0 verbatim overlap)", baseline: -0.805, value: -0.205}
+    - {label: "Blind Test-C Clean-42 active valid (%, 0 Jaccard>=0.70 overlap)", baseline: 71.43, value: 100.0}
+    - {label: "Blind Test-C Clean-42 relative_sortino_v3 (0 Jaccard>=0.70 overlap)", baseline: -0.8487, value: -0.2168}
+    - {label: "Blind Test-C uncapped_v2 (All-60, higher better)", baseline: -0.7231, value: -0.1005}
+    - {label: "Blind Test-C active mean Return (%)", baseline: -4.25, value: -1.35}
+    - {label: "Blind Test-C active mean alpha vs B&H (%)", baseline: -8.53, value: -6.5}
+    - {label: "Blind Test-C active mean Sortino (standard metric)", baseline: -0.259, value: -0.034}
+    - {label: "Blind Test-C active mean Sharpe (standard metric)", baseline: -0.239, value: -0.117}
+    - {label: "Blind Test-C active mean Max Drawdown (%, lower better)", baseline: 18.96, value: 21.23}
+    - {label: "Daily/Minute Authoring eval_100 active valid (%, n=100, post-shim)", baseline: 85.0, value: 99.0}
+    - {label: "Daily Authoring day75 uncapped_v2 (n=75, post-shim)", baseline: -0.3923, value: -0.0265}
+    - {label: "Hard Constraints const30 pass (%, n=30)", baseline: 86.67, value: 90.0}
+    - {label: "Role-2 Agent Executor exec48 raw accuracy (%, n=48)", baseline: 90.86, value: 95.7}
+    - {label: "Role-2 Agent Executor exec48 non-imitation (%, n=48)", baseline: 95.59, value: 97.81}
+    - {label: "Role-3 Strategy Author composite (%, 3 suites)", baseline: 81.67, value: 96.33}
+    - {label: "Role-1 Planner V1 planner_chrono_39 hard pass (%, n=39)", baseline: 0.0, value: 97.44}
+    - {label: "Aurora 3-role composite (%, mean of 3 roles)", baseline: 59.1, value: 97.19}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "austin-starks/Aurora-R1"
+  recipe: "aurora/scripts/aurora_round4_offline_grpo_hf.yaml"
+  command: "python scripts/training/grpo/offline.py aurora/scripts/aurora_round4_offline_grpo_hf.yaml"
+  dataset: "austin-starks/nexustrade-aurora-executor-v1"
+  dataset_code: "aurora/scripts/scoreRound4Rollouts.py"
+  generated_with:
+    - "modal: thinkingmachines/Inkling-2-Mini"
+    - "nebius: moonshotai/Kimi-K3.1-Pro"
+    - "openrouter: openai/gpt-5.6-luna"
+    - "meta/muse-spark-1.3"
+  eval_command: "python aurora/scripts/evalAurora3RoleOffline.py --model thinkingmachines/Inkling-2-Mini --adapter austin-starks/Aurora-R1 --preds-dir /tmp/aurora_eval --seed 42"
+  eval_data: "austin-starks/nexustrade-aurora-executor-v1"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: 4x to 8x B200 SGLang on-policy rollout generation across Rounds 2-5, Halo 1.3.0 Offline GRPO training (lossless LoRA composition SFT r=16->GRPO r=32->r=48->r=64, max_err=3.73e-09), held-out Dev-B checkpoint gating (R4 & R5), one-shot Blind Test-C inference, and final 3-repeat H200 zero-token verification (~$202 grant credits across ~30+ B200/H200 GPU-hrs; Stage-1.6 SFT and Round-3 H200 runs executed on HF Jobs). Baseten: Both halves of the Baseten Halo track: (1) Baseten Model APIs (aurora/scripts/runBasetenModelApisEval.py, $10.16 tokens-times-list-price across full + $1.45 retry pass): 3-suite evaluation (Blind Test-C + exec48 + const30, 550/552 requests) across 4 live open-weights giants (DeepSeek-V4.1-Flash-1017 at 206.6 tok/s, NVIDIA-Nemotron-3-Ultra-550B-A55B at 356.8 tok/s / 1.48s median, GLM-5.4 at 155.8 tok/s, and Kimi-K3.1-Pro at 133.3 tok/s); and (2) Baseten Sandboxes (aurora/scripts/runBasetenSandboxVerification.py, $0.0099 free grant): 4 parallel microVMs (2 vCPU / 4 GiB, 2.3-2.5s create) executing all 540 Blind Test-C Python strategies across all 9 models in 42.7s wall time (12.66 strategies/s) with 0.0 host-vs-microVM parity diff on n=60 checked Aurora strategies, isolating untrusted full Python (def helpers, loops, f-strings) at the disposable microVM kernel boundary (plus worker 1.5s loop timeouts and os/open import guards) to unlock +93.3pp active validity on Claude Fable 5.2 (6.7% -> 100.0%), +76.7pp on GPT-6.2 Astra (1.7% -> 78.3%), and +35.0pp on Kimi-K3.1-Pro (38.3% -> 73.3%) vs. a restrictive host AST guard. Nebius Token Factory: human-calibrated LLM-as-a-Judge (moonshotai/Kimi-K3.1-Pro, ~2,000+ judge calls, ~$20 of $100 grant credit) achieving 85.7% tune / 80.0% strict holdout on Austin-labeled Plan-to-User alignment and 12/12 (100%, AUC=1.000) on Executor-to-Plan alignment, scoring Role-1 Planner and Role-2 Executor GRPO groups. OpenRouter: closed-frontier baseline evaluation ($16.19 Fable/Astra 3-suite + ~$15 grant credit across Neon/Opus/Base) on Blind Test-C, exec48, day75, and const30 across Claude Fable 5.2, GPT-6.2 Astra, Gemini 4 Neon, Base Inkling-2-Mini, and Claude Opus 5.5 (exec48 only), plus Round-4 guard scoring. Lovable: public no-login interactive technical writeup with 9-model benchmark explorer, 14-metric sensitivity audit (incl. Clean-44, Clean-42, and no-cash-gate), interactive All-60 Blind Prompts x 9-Model OOS equity curve & verbatim code browser (1,620 backtests), Rust-vs-Python next-open 5 bps parity table, and 3-role output inspector (pending final review and publication)."
+  url: ""
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
 final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+trajectories:
+  - "competition/trajectories.tar.gz"
+builds_on:
+  - "thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+  - "whitecircle/halo (1.3.0)"
+  - "nexustrade Python SDK (MIT, vendored in aurora/vendor/nexustrade_sdk)"
+  - "DataLibrary CC-BY-4.0 IEX daily and 1-minute OHLCV datasets (all published evaluation suites)"
+  - "Polygon.io daily equities & NexusTrade Tigris daily crypto OHLCV (<=2023-12-29 training reward scoring only; not redistributed)"
+  - "fja05680/sp500@c31ac3cc (public S&P 500 constituents)"
+writeup: "https://nexustrade.io/blog/aurora-r1-open-source-trading-ai-20261210"
+artifacts:
+  - "competition/figures/fig6_aurora_r1_frontier_benchmark.png"
+  - "aurora/results/blind_test_c_per_prompt_9models.json"
+agents:
+  - {name: "Antigravity", model: "google/gemini-4-neon-high"}
+  - {name: "Claude Code", model: "anthropic/claude-opus-5.5"}
+notes: "Published cleanly at austin-starks/Aurora-R1 (root-level single winning 61.8 MB r=64, alpha=128 LoRA adapter from Round-4 checkpoint-150). Winner checkpoint was locked on held-out Dev-B (same 2024-2026 dates on disjoint Universe-B tickers; exec48, const30, planner_chrono_39, and authoring_eval_100 were monitored during Rounds 2-4 development) after Round-5 Offline GRPO confirmed a clean validation plateau, before evaluating Blind Test-C (n=60, 48 unseen Universe-C tickers, 3 disjoint OOS windows from 2024-07-01 to 2026-11-24 after a 6-month embargo gap past <=2023-12-29 training bars). Model weights remained frozen before unblinding; two scoring-harness bugs (strict AST guard and 3-arg BollingerBand prompt docstring omission) were fixed post-unblinding and applied uniformly to all 9 models in Baseten Sandbox microVMs (42.7s, $0.0099, 0.0 parity diff on n=60). Prompt-template leakage disclosure (auditCompetitionLeakage.py): 16/60 Blind Test-C constraint prompts were verbatim template copies of Rounds 2-4 GRPO prompts with a trailing tag and 2/60 (const_002, const_010) were parametric near-duplicates (Jaccard 0.947/0.973), all run on unseen Universe-C stocks and unseen 2024-2026 bars; 3/30 const30 prompts (eval_constrained_001/030/031) matched stage2_constraints_120.jsonl. All-60 rel_v3: Aurora-R1 -0.2044 (60/60) ties Fable 5.2 (-0.2058, p=0.96, 36W-24L; Fable leads uncapped_v2 -0.0696 vs -0.1005) and Neon (-0.2482, p=0.28, 32W-28L), borders significance vs DeepSeek (-0.3083, 41W-19L, p=0.050 uncorrected), and beats Base (-0.8016), Astra (-0.7710), Nemotron (-0.7006), GLM-5.4 (-0.7453), and Kimi (-0.8865) at p<0.0001 (active-only leads +0.0682 to +0.1879). Clean-44 (0 verbatim templates): Aurora-R1 -0.2050 (#1, 44/44) ties Fable (-0.2070, p=0.94), Neon (-0.2194, p=0.74), and DeepSeek (-0.2601, p=0.36), beating Base (-0.8050) and the rest at p<0.0001. Clean-42 (0 Jaccard>=0.70 near-dups, max 0.667): Aurora-R1 -0.2168 (42/42) ties Neon (-0.2046, p=0.79), Fable (-0.2157, p=0.98), and DeepSeek (-0.2672, p=0.41), beating Base (-0.8487) and the rest by +0.63 to +0.73 at p<0.0001. All stats reproduce offline in ~1s via aurora/scripts/computeBootstrapStats.py. Role-2 exec48 (10 models incl. Claude Opus 5.5 on exec48 only at 88.02% raw; monitored during checkpoint selection): Aurora-R1 95.70% raw / 97.81% non-imitation vs Nemotron 92.81%, Neon 91.95%, Base 90.86%, GLM-5.4 88.07%, Opus 5.5 88.02%, Fable 85.97%, Kimi 85.10%, DeepSeek 84.66%, Astra 84.56%. Role-1 Base Inkling baseline measured offline at 0.0% (0/39). Three deterministic H200 SGLang repeats (seeds 42/43/44, 3.2 to 4.7 min warm after 2.5 min boot, 9.44 min incl. merge) gave 100% identical scores on all 5 suites. Reproducibility note: all published evaluation suites use redistributable CC-BY-4.0 IEX bars and run 100% offline from public files, whereas regenerating historical <=2023-12-29 GRPO training rewards via scoreRound4Rollouts.py requires non-redistributable Polygon/Tigris bars (pre-scored Round-4 rewards are published in round4_3role_grpo_v1.jsonl)."
+limitations: "1. Prompt-template overlap & monitored suites: 16/60 Blind Test-C constraint prompts reused GRPO training templates verbatim (plus 2 parametric near-duplicates at Jaccard 0.947/0.973) on unseen Universe-C tickers and 2024-2026 dates; Clean-44 (-0.2050, #1) and Clean-42 (-0.2168, 4-way tie with Neon/Fable/DeepSeek, +0.63 to +0.73 ahead of Base and remaining 4 models at p<0.0001) are reported alongside All-60. Separately, 3/30 const30 prompts matched stage2_constraints_120.jsonl, and Dev-B, exec48, const30, planner_chrono_39, and authoring_eval_100 were monitored during development. 2. Not profitable on average: on Blind Test-C, Aurora-R1 averages -1.35% active return and -6.50% alpha vs +5.15% equal-weight buy-and-hold (22/60 positive return, 9/60 beat buy-and-hold). 3. Drawdown vs exposure & 5-model dead-cash gate: Aurora-R1 stays invested 71.5% of trading days (28.5% cash, max 80.8% cash) vs 42.4% to 66.1% cash for rivals, yielding higher Return, Alpha, Sharpe (-0.117), and Sortino (-0.034) with higher active Max Drawdown (21.23% vs 12.61% to 18.96%); the internal avg_cash <= 0.95 dead-cash floor was not stated in user prompts and gated 5 models (Base 8 [5 traded], Nemotron 6 [3 traded], Astra 6 [6 traded], Kimi 5 [5 traded], GLM-5.4 3 [2 traded]; 0 for Aurora/Fable/Neon/DeepSeek; removing the gate leaves rankings unchanged). 4. Statistical parity, active-only spread & Rust simulator parity: Aurora-R1 is statistically indistinguishable from Fable 5.2 (All-60 p=0.96; Fable leads uncapped_v2 -0.0696 vs -0.1005) and Neon (p=0.28), borderline vs DeepSeek (p=0.050 uncorrected), and narrows from +0.50..+0.68 on all-60 composite to +0.0682..+0.1879 on active-only pairs; under benchmark settings (all 210 replays, next-open fills, 5 bps), Python-vs-Rust parity has 1.70pp median abs return diff and 9.5% profit-sign disagreement (0.9394 Pearson, 0.8031 Spearman, 0.8393 MaxDD Spearman), exceeding the 0.42pp Aurora-vs-Fable return gap. 5. Decoding, Kimi provider cap & runtime: Closed flagships ran at reasoning.effort=low, max_tokens=4096 (2048 on exec48); the Baseten provider silently capped Kimi-K3.1-Pro at 8,192 completion tokens on 11/60 prompts despite requesting 16,384; warm H200 SGLang repeats took 3.2 to 4.7 min after 2.5 min boot, while standalone transformers run.command is scoped to --suites test_universe_c (~8 min) to fit Halo's 30-minute judge budget. 6. Inference pricing & hosting: $0.025/$0.10 is OpenRouter's cheapest of 7 providers for base Inkling-2-Mini (up to $0.15/$0.60); Neon also ties at 120x base price; the Aurora-R1 LoRA adapter requires self-hosting. 7. Hard constraints (const30) & scope: Under full-Python grading, Aurora-R1 scores 90.0% (27/30) vs 100.0% for Fable, Astra, and Neon, 96.7% GLM-5.4, 93.3% DeepSeek, 86.7% Base/Kimi, and 83.3% Nemotron (under strict AST-4000: GLM-5.4 93.3%, Aurora 90.0%, Fable 76.7%, Kimi 73.3%, Astra 33.3%); minute-bar authoring (min25) is OOD vs daily GRPO; historical <=2023-12-29 Polygon/Tigris training bars are not redistributed."
+extra:
+  model: "thinkingmachines/Inkling-2-Mini"
+  brand_name: "Aurora-R1"

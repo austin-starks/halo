@@ -1,0 +1,61 @@
+# Halo 1.3.0 Stage-1.6 Unified 3-Role SFT — Inkling-2-Mini (Continuing r=16 LoRA, 1 Epoch, 1x H200)
+# Unifies ALL THREE live production NexusTrade Aurora roles in ONE clean r=16 adapter:
+#   - Role 1 (31.0%, 278 rows): `NexusTrade Aurora Planner V1` (`aurora-planner-v1` JSON + live 89-tool catalog)
+#   - Role 2 (24.5%, 220 rows): Workflow-Stratified Executor V6 (exact 50/50 replay + dynamic-hint ExecGen)
+#   - Role 3 (44.5%, 400 rows): Strategy Authoring SDK + ATR/PriceStdDev/Keyword-BollingerBand patch
+
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+trust_remote_code: true
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- Continue single r=16, alpha=32 LoRA (composes cleanly with Round-2 GRPO r=16 -> r=32, alpha=64!) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+  - /mnt/eval_repo/stage16/stage16_3role_sft_train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+train_on_last_assistant_only: true
+assistant_message_template: "<|message_model|>"
+reasoning_effort_field: reasoning_effort
+test_size: 0.05
+dataset_num_proc: 8
+packing: true
+max_length: 12288
+
+# --- Training (1x H200 141 GB; 1.0 epoch, ~378 packed bins -> ~95 steps at GA=4, lr=4e-5) ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 4.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 8
+max_grad_norm: 0.8
+seed: 42
+
+# --- Output & Logging ---
+output_dir: /tmp/stage16_3role_sft_out
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 15
+eval_on_start: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: false

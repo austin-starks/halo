@@ -1,0 +1,43 @@
+{
+  "total_prompts": 500,
+  "breakdown": {
+    "sdk_authoring_universe_a_pre_2024_07": 350,
+    "sdk_daily": 260,
+    "sdk_minute": 90,
+    "corpus_alpha_pre_2024": 75,
+    "executor_safety_guards": 75
+  },
+  "sdk_archetype_counts": {
+    "daily_single_fresh": 50,
+    "daily_2asset_rotation": 38,
+    "daily_3asset_rotation": 32,
+    "daily_4asset_dynamic": 13,
+    "daily_5asset_dynamic": 13,
+    "daily_6asset_dynamic": 14,
+    "daily_repair_whipsaw_sma3": 20,
+    "daily_repair_dead_cash_rsi18": 20,
+    "daily_repair_unhedged_hold": 20,
+    "daily_repair_inverted_rsi_bug": 20,
+    "daily_repair_static_overconcentrated": 20,
+    "minute_single_fresh": 30,
+    "minute_2asset_fresh": 20,
+    "minute_3asset_fresh": 10,
+    "minute_repair_min_no_cooldown_churn": 10,
+    "minute_repair_min_open_noise": 10,
+    "minute_repair_min_idle_rsi": 10
+  },
+  "train_same_basket_bh_5bps": {
+    "overall": 0.2355,
+    "daily_T1_T3": 0.3482,
+    "minute_M_T1_M_T3": -0.0899
+  },
+  "leakage_checks": {
+    "universe_b_tickers_in_sdk": 0,
+    "sdk_max_window_end": "2024-06-28",
+    "corpus_max_end_date": "2023-12-31",
+    "exact_eval_prompt_overlaps": 0,
+    "executor_eval_episode_overlaps": 0
+  },
+  "elapsed_sec": 16.16,
+  "output_path": "./data/stage2/stage2_authoring_500.jsonl"
+}
